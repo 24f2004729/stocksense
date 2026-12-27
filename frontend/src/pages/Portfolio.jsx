@@ -4,8 +4,9 @@
 //  Holdings table with buy/sell modals and transaction history.
 // =============================================================================
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
+import api from "../services/api";
 import { Plus, TrendingUp, TrendingDown, Trash2, ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 
 const fmt     = (n) => n == null ? "—" : `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -138,6 +139,24 @@ export default function Portfolio() {
   const { data, loading, error, buyStock, sellStock, deleteHolding } = usePortfolio();
   const [modal,         setModal]         = useState(null);   // null | { mode, symbol }
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [transactions, setTransactions] = useState([]);
+  const [txLoading, setTxLoading] = useState(true);
+
+  const loadTransactions = useCallback(async () => {
+    setTxLoading(true);
+    try {
+      const res = await api.get("/portfolio/transactions");
+      setTransactions(res.data?.transactions || []);
+    } catch {
+      setTransactions([]);
+    } finally {
+      setTxLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadTransactions();
+  }, [loadTransactions, data?.holdings_count, data?.total_invested]);
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
@@ -233,6 +252,59 @@ export default function Portfolio() {
           </div>
         </div>
       )}
+
+      {/* Transaction History */}
+      <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-700 flex items-center justify-between">
+          <div>
+            <h2 className="text-white font-semibold text-base">Transaction History</h2>
+            <p className="text-slate-400 text-xs mt-0.5">Full audit trail of buys and sells</p>
+          </div>
+          <span className="text-xs font-medium text-slate-300 bg-slate-700 px-2.5 py-1 rounded-full">
+            {transactions.length} entries
+          </span>
+        </div>
+        {txLoading ? (
+          <div className="p-6 text-slate-500 text-sm">Loading transactions...</div>
+        ) : transactions.length === 0 ? (
+          <div className="p-6 text-slate-500 text-sm">No transactions recorded yet.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-slate-700">
+                  {["Date", "Type", "Symbol", "Qty", "Price", "Total", "Notes"].map((h) => (
+                    <th key={h} className="text-left text-slate-400 text-xs font-medium uppercase px-4 py-3">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {transactions.map((t) => (
+                  <tr key={t.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+                    <td className="px-4 py-2.5 text-slate-400 text-xs whitespace-nowrap">
+                      {t.transaction_date ? new Date(t.transaction_date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "-"}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        t.transaction_type === "BUY"
+                          ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                          : "bg-red-500/15 text-red-300 border border-red-500/30"
+                      }`}>
+                        {t.transaction_type}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-white font-semibold text-sm">{t.symbol}</td>
+                    <td className="px-4 py-2.5 text-slate-300 text-sm">{t.quantity}</td>
+                    <td className="px-4 py-2.5 text-slate-300 text-sm">{fmt(t.price_per_share)}</td>
+                    <td className="px-4 py-2.5 text-white font-medium text-sm">{fmt(t.total_value)}</td>
+                    <td className="px-4 py-2.5 text-slate-400 text-xs">{t.notes || "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {/* Trade modal */}
       {modal && (
