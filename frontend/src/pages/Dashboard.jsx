@@ -19,19 +19,22 @@ const SECTOR_COLOURS = [
 ];
 
 function SummaryCard({ title, value, sub, icon: Icon, positive }) {
-  const colour = positive === null ? "text-blue-400"
+  const colour = positive === null ? "text-slate-100"
                : positive ? "text-emerald-400"
-               : "text-red-400";
+               : "text-rose-400";
+  const chip = positive === null ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
+             : positive ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+             : "bg-rose-500/10 text-rose-400 border-rose-500/20";
   return (
-    <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+    <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20 hover:border-slate-700 transition-colors">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-slate-400 text-sm font-medium">{title}</span>
-        <div className="bg-slate-700 p-2 rounded-lg">
-          <Icon size={18} className={colour} />
+        <span className="text-slate-400 text-[11px] font-semibold uppercase tracking-wider">{title}</span>
+        <div className={`p-2 rounded-xl border ${chip}`}>
+          <Icon size={16} />
         </div>
       </div>
-      <div className={`text-2xl font-bold ${colour}`}>{value}</div>
-      {sub && <div className="text-slate-500 text-xs mt-1">{sub}</div>}
+      <div className={`text-2xl font-bold tabular-nums tracking-tight ${colour}`}>{value}</div>
+      {sub && <div className="text-slate-500 text-xs mt-1.5 tabular-nums">{sub}</div>}
     </div>
   );
 }
@@ -124,7 +127,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-slate-800 rounded-xl p-5 border border-slate-700">
+        <div className="lg:col-span-2 bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-white font-semibold">Portfolio Value</h2>
             <div className="flex gap-2">
@@ -154,13 +157,15 @@ export default function Dashboard() {
                     <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
                 <XAxis dataKey="date" tick={{ fill: "#94A3B8", fontSize: 11 }}
                        tickFormatter={(d) => d.slice(5)} interval="preserveStartEnd" />
-                <YAxis tick={{ fill: "#94A3B8", fontSize: 11 }}
+                <YAxis domain={[(dataMin) => Math.floor((dataMin * 0.96) / 500) * 500, (dataMax) => Math.ceil((dataMax * 1.03) / 500) * 500]}
+                       tick={{ fill: "#64748B", fontSize: 11 }}
+                       axisLine={false} tickLine={false} width={52}
                        tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
-                  contentStyle={{ background: "#1E293B", border: "1px solid #334155", borderRadius: 8 }}
+                  contentStyle={{ background: "#0F172A", border: "1px solid #334155", borderRadius: 10 }}
                   labelStyle={{ color: "#94A3B8" }}
                   formatter={(v) => [`$${v.toLocaleString()}`, "Value"]}
                 />
@@ -175,32 +180,44 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+        <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20">
           <h2 className="text-white font-semibold mb-4">Sector Allocation</h2>
           {sectorData.length > 0 ? (
             <>
-              <ResponsiveContainer width="100%" height={160}>
-                <PieChart>
-                  <Pie data={sectorData} dataKey="value" nameKey="sector"
-                       cx="50%" cy="50%" outerRadius={70} strokeWidth={2} stroke="#0F172A">
-                    {sectorData.map((_, i) => (
-                      <Cell key={i} fill={SECTOR_COLOURS[i % SECTOR_COLOURS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ background: "#1E293B", border: "1px solid #334155", borderRadius: 8 }}
-                    formatter={(v, n) => [`$${v.toLocaleString()}`, n]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="space-y-1 mt-2">
+              <div className="relative h-[168px]">
+                <ResponsiveContainer width="100%" height={168}>
+                  <PieChart>
+                    <Pie data={sectorData} dataKey="value" nameKey="sector"
+                         cx="50%" cy="50%" innerRadius={48} outerRadius={72}
+                         paddingAngle={3} cornerRadius={4} stroke="none">
+                      {sectorData.map((_, i) => (
+                        <Cell key={i} fill={SECTOR_COLOURS[i % SECTOR_COLOURS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{ background: "#0F172A", border: "1px solid #334155", borderRadius: 10, fontSize: 12 }}
+                      itemStyle={{ color: "#E2E8F0" }}
+                      formatter={(v, n) => [`$${Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, n]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-sm font-bold text-white tabular-nums">
+                    ${((portfolio?.current_value || 0) / 1000).toFixed(1)}k
+                  </span>
+                  <span className="text-[10px] text-slate-500 uppercase tracking-wide">
+                    {sectorData.length} sectors
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1.5 mt-3">
                 {sectorData.slice(0, 5).map((s, i) => (
-                  <div key={s.sector} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full" style={{ background: SECTOR_COLOURS[i % SECTOR_COLOURS.length] }} />
-                      <span className="text-slate-400">{s.sector}</span>
+                  <div key={s.sector} className="flex items-center justify-between text-xs gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-2 h-2 rounded-full shrink-0" style={{ background: SECTOR_COLOURS[i % SECTOR_COLOURS.length] }} />
+                      <span className="text-slate-400 truncate">{s.sector}</span>
                     </div>
-                    <span className="text-slate-300">{s.percentage}%</span>
+                    <span className="text-slate-200 font-medium tabular-nums shrink-0">{Number(s.percentage).toFixed(2)}%</span>
                   </div>
                 ))}
               </div>
@@ -212,30 +229,30 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+        <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20">
           <div className="flex items-center gap-2 mb-4">
             <Award size={18} className="text-yellow-400" />
             <h2 className="text-white font-semibold">Top Performers</h2>
           </div>
           <div className="space-y-2">
             {(topPerformers.best || []).map((h) => (
-              <div key={h.symbol} className="flex items-center justify-between bg-slate-700/50 rounded-lg px-3 py-2">
+              <div key={h.symbol} className="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2">
                 <div>
                   <span className="text-white font-medium text-sm">{h.symbol}</span>
                   <span className="text-slate-500 text-xs ml-2">{h.company_name}</span>
                 </div>
-                <span className={`text-sm font-semibold ${h.pnl_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                <span className={`text-sm font-semibold tabular-nums ${h.pnl_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                   {h.pnl_pct >= 0 ? "+" : ""}{h.pnl_pct}%
                 </span>
               </div>
             ))}
             {(topPerformers.worst || []).map((h) => (
-              <div key={h.symbol} className="flex items-center justify-between bg-slate-700/50 rounded-lg px-3 py-2">
+              <div key={h.symbol} className="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2">
                 <div>
                   <span className="text-white font-medium text-sm">{h.symbol}</span>
                   <span className="text-slate-500 text-xs ml-2">{h.company_name}</span>
                 </div>
-                <span className={`text-sm font-semibold ${h.pnl_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                <span className={`text-sm font-semibold tabular-nums ${h.pnl_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                   {h.pnl_pct >= 0 ? "+" : ""}{h.pnl_pct}%
                 </span>
               </div>
@@ -246,7 +263,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+        <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle size={18} className="text-orange-400" />
             <h2 className="text-white font-semibold">Diversification Score</h2>
@@ -262,7 +279,7 @@ export default function Dashboard() {
                   {diversification.grade}
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-white">{diversification.score}/100</div>
+                  <div className="text-2xl font-bold text-white tabular-nums">{diversification.score}/100</div>
                   <div className="text-slate-400 text-xs">Diversification Score</div>
                 </div>
               </div>

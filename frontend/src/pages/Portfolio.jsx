@@ -196,11 +196,11 @@ export default function Portfolio() {
           </button>
         </div>
       ) : (
-        <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+        <div className="bg-slate-900/90 rounded-2xl border border-slate-800/90 shadow-lg shadow-black/20 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-slate-700">
+                <tr className="border-b border-slate-800/80">
                   {["Symbol", "Qty", "Avg Buy", "Current", "Value", "P&L", "P&L %", "Day", "Actions"].map((h) => (
                     <th key={h} className="text-left text-slate-400 text-xs font-medium uppercase px-4 py-3">{h}</th>
                   ))}
@@ -208,15 +208,15 @@ export default function Portfolio() {
               </thead>
               <tbody>
                 {holdings.map((h) => (
-                  <tr key={h.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+                  <tr key={h.id} className="border-b border-slate-800/80/50 hover:bg-slate-800/40 transition-colors">
                     <td className="px-4 py-3">
                       <div className="font-semibold text-white text-sm">{h.symbol}</div>
                       <div className="text-slate-500 text-xs">{h.company_name}</div>
                     </td>
-                    <td className="px-4 py-3 text-slate-300 text-sm">{h.quantity}</td>
-                    <td className="px-4 py-3 text-slate-300 text-sm">{fmt(h.avg_buy_price)}</td>
-                    <td className="px-4 py-3 text-slate-300 text-sm">{fmt(h.current_price)}</td>
-                    <td className="px-4 py-3 text-white font-medium text-sm">{fmt(h.market_value)}</td>
+                    <td className="px-4 py-3 text-slate-300 text-sm tabular-nums">{h.quantity}</td>
+                    <td className="px-4 py-3 text-slate-300 text-sm tabular-nums">{fmt(h.avg_buy_price)}</td>
+                    <td className="px-4 py-3 text-slate-200 text-sm tabular-nums">{fmt(h.current_price)}</td>
+                    <td className="px-4 py-3 text-white font-semibold text-sm tabular-nums">{fmt(h.market_value)}</td>
                     <td className={`px-4 py-3 text-sm font-medium ${h.pnl >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                       {fmt(h.pnl)}
                     </td>
@@ -254,8 +254,8 @@ export default function Portfolio() {
       )}
 
       {/* Transaction History */}
-      <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-700 flex items-center justify-between">
+      <div className="bg-slate-900/90 rounded-2xl border border-slate-800/90 shadow-lg shadow-black/20 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
           <div>
             <h2 className="text-white font-semibold text-base">Transaction History</h2>
             <p className="text-slate-400 text-xs mt-0.5">Full audit trail of buys and sells</p>
@@ -272,7 +272,7 @@ export default function Portfolio() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-slate-700">
+                <tr className="border-b border-slate-800/80">
                   {["Date", "Type", "Symbol", "Qty", "Price", "Total", "Notes"].map((h) => (
                     <th key={h} className="text-left text-slate-400 text-xs font-medium uppercase px-4 py-3">{h}</th>
                   ))}
@@ -280,7 +280,7 @@ export default function Portfolio() {
               </thead>
               <tbody>
                 {transactions.map((t) => (
-                  <tr key={t.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+                  <tr key={t.id} className="border-b border-slate-800/80/50 hover:bg-slate-800/40 transition-colors">
                     <td className="px-4 py-2.5 text-slate-400 text-xs whitespace-nowrap">
                       {t.transaction_date ? new Date(t.transaction_date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "-"}
                     </td>
@@ -294,9 +294,9 @@ export default function Portfolio() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-white font-semibold text-sm">{t.symbol}</td>
-                    <td className="px-4 py-2.5 text-slate-300 text-sm">{t.quantity}</td>
-                    <td className="px-4 py-2.5 text-slate-300 text-sm">{fmt(t.price_per_share)}</td>
-                    <td className="px-4 py-2.5 text-white font-medium text-sm">{fmt(t.total_value)}</td>
+                    <td className="px-4 py-2.5 text-slate-300 text-sm tabular-nums">{t.quantity}</td>
+                    <td className="px-4 py-2.5 text-slate-300 text-sm tabular-nums">{fmt(t.price_per_share)}</td>
+                    <td className="px-4 py-2.5 text-white font-semibold text-sm tabular-nums">{fmt(t.total_value)}</td>
                     <td className="px-4 py-2.5 text-slate-400 text-xs">{t.notes || "-"}</td>
                   </tr>
                 ))}

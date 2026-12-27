@@ -9,7 +9,7 @@ import { TrendingUp, PlayCircle, ArrowRight } from "lucide-react";
 
 function DemoCard({ onLaunch, loading }) {
   return (
-    <div className="bg-gradient-to-br from-slate-800 to-slate-800/80 border border-emerald-500/40 rounded-2xl p-5 mb-5 shadow-xl">
+    <div className="bg-gradient-to-br from-slate-900 to-slate-900/80 border border-emerald-500/40 rounded-2xl p-5 mb-5 shadow-xl">
       <div className="flex items-start gap-3">
         <div className="bg-emerald-500/15 border border-emerald-500/30 p-2 rounded-xl shrink-0">
           <PlayCircle size={20} className="text-emerald-400" />
@@ -79,7 +79,7 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-3">
@@ -91,7 +91,7 @@ export function Login() {
 
         <DemoCard onLaunch={handleDemo} loading={demoLoading} />
 
-        <div className="bg-slate-800 rounded-2xl p-7 border border-slate-700">
+        <div className="bg-slate-900/90 rounded-2xl p-7 border border-slate-800/90 shadow-xl shadow-black/30">
           <h2 className="text-slate-200 text-sm font-semibold mb-4 pb-3 border-b border-slate-700">
             Sign in with your account
           </h2>
@@ -176,7 +176,7 @@ export function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-3">
@@ -188,7 +188,7 @@ export function Register() {
 
         <DemoCard onLaunch={handleDemo} loading={demoLoading} />
 
-        <div className="bg-slate-800 rounded-2xl p-7 border border-slate-700">
+        <div className="bg-slate-900/90 rounded-2xl p-7 border border-slate-800/90 shadow-xl shadow-black/30">
           {error && (
             <div className="bg-red-900/40 border border-red-700 text-red-300 rounded-lg px-4 py-2 text-sm mb-4">{error}</div>
           )}

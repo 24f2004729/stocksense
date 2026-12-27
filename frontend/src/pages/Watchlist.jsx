@@ -93,10 +93,12 @@ export function Watchlist() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4">
-          {watchlist.map((item) => (
-            <div key={item.id} className={`bg-slate-800 rounded-xl p-4 border transition-colors ${
-              item.target_reached ? "border-emerald-500/50" : "border-slate-700"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {watchlist.map((item) => {
+            const gapPct = item.target_price && item.current_price ? ((item.current_price - item.target_price) / item.target_price * 100) : null;
+            return (
+            <div key={item.id} className={`bg-slate-900/90 rounded-2xl p-5 border shadow-lg shadow-black/20 hover:border-slate-700 transition-colors ${
+              item.target_reached ? "border-emerald-500/50" : "border-slate-800/90"
             }`}>
               <div className="flex items-center justify-between">
                 <div>
@@ -111,8 +113,8 @@ export function Watchlist() {
                   <div className="text-slate-400 text-sm">{item.company_name}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-white font-semibold">{fmt(item.current_price)}</div>
-                  <div className={`text-sm font-medium ${item.change_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  <div className="text-white font-bold text-lg tabular-nums">{fmt(item.current_price)}</div>
+                  <div className={`text-xs font-semibold tabular-nums ${item.change_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                     {fmtPct(item.change_pct)}
                   </div>
                 </div>
@@ -121,14 +123,21 @@ export function Watchlist() {
                 </button>
               </div>
               {item.target_price && (
-                <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-                  <Target size={12} />
-                  <span>Target: {fmt(item.target_price)}</span>
+                <div className="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 text-slate-400 tabular-nums">
+                    <Target size={12} className="text-blue-400" />
+                    Target: {fmt(item.target_price)}
+                  </span>
+                  {gapPct !== null && (
+                    <span className={`font-medium tabular-nums ${gapPct <= 0 ? "text-emerald-400" : "text-amber-300"}`}>
+                      {gapPct <= 0 ? "At or below target" : `${gapPct.toFixed(1)}% above target`}
+                    </span>
+                  )}
                 </div>
               )}
-              {item.notes && <p className="mt-1 text-slate-500 text-xs">{item.notes}</p>}
+              {item.notes && <p className="mt-2 text-slate-500 text-xs leading-relaxed">{item.notes}</p>}
             </div>
-          ))}
+          );})}
         </div>
       )}
       {showModal && <AddWatchlistModal onClose={() => setShowModal(false)} onSubmit={addToWatchlist} />}
