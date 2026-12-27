@@ -1,5 +1,9 @@
 # StockSense — Personal Portfolio Tracker & Analytics
 
+[![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Demo-black?style=flat&logo=vercel&logoColor=white)](https://stocksense-web-three.vercel.app)
+
+> **Live Demo:** [https://stocksense-web-three.vercel.app](https://stocksense-web-three.vercel.app) (React 18 frontend + Flask backend deployed via Vercel Services; connect PostgreSQL DATABASE_URL for persistence)
+
 A full stack personal finance dashboard for tracking stock portfolios with real-time prices, P&L analytics, and interactive charts.
 
 **Stack:** React + Flask + PostgreSQL + yfinance
