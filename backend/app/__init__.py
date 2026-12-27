@@ -70,7 +70,15 @@ def create_app(config_name: str = "default") -> Flask:
     # -----------------------------------------------------------------------
     # Create database tables on first run
     # -----------------------------------------------------------------------
+    @app.route("/api/health", methods=["GET"])
+    def health():
+        return {"status": "ok", "database_configured": "DATABASE_URL" in __import__("os").environ}, 200
+
     with app.app_context():
-        db.create_all()
+        try:
+            db.create_all()
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).warning("Skipping db.create_all() on startup: %s", exc)
 
     return app
