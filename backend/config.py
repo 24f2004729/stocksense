@@ -25,10 +25,11 @@ class Config:
     # PostgreSQL database
     # -----------------------------------------------------------------------
     # Format: postgresql://user:password@host:port/dbname
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
+    _raw_db_url = os.environ.get(
         "DATABASE_URL",
         "postgresql://postgres:password@localhost:5432/stocksense"
     )
+    SQLALCHEMY_DATABASE_URI = _raw_db_url.replace("postgres://", "postgresql://", 1) if _raw_db_url.startswith("postgres://") else _raw_db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,      # reconnect if connection dropped
