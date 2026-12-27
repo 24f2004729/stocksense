@@ -1,11 +1,5 @@
 // =============================================================================
 //  stocksense / frontend / src / services / api.js
-//  ---------------------------------------------------------------------------
-//  Axios instance with request/response interceptors.
-//
-//  Request interceptor  — attaches Bearer token to every request
-//  Response interceptor — on 401, tries to refresh token automatically
-//                         using the refresh token, then retries original request
 // =============================================================================
 
 import axios from "axios";
@@ -15,12 +9,9 @@ const BASE_URL = process.env.REACT_APP_API_URL || "/api";
 const api = axios.create({
   baseURL: BASE_URL,
   headers: { "Content-Type": "application/json" },
-  timeout: 15000,
+  timeout: 25000,
 });
 
-// ---------------------------------------------------------------------------
-// Request interceptor — attach access token
-// ---------------------------------------------------------------------------
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("access_token");
@@ -32,16 +23,13 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ---------------------------------------------------------------------------
-// Response interceptor — auto-refresh on 401
-// ---------------------------------------------------------------------------
 let isRefreshing = false;
-let failedQueue  = [];
+let failedQueue = [];
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((prom) => {
     if (error) prom.reject(error);
-    else       prom.resolve(token);
+    else prom.resolve(token);
   });
   failedQueue = [];
 };
@@ -52,14 +40,15 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-      // Avoid infinite loops
-      if (originalRequest.url.includes("/auth/refresh") ||
-          originalRequest.url.includes("/auth/login")) {
+      if (
+        originalRequest.url.includes("/auth/refresh") ||
+        originalRequest.url.includes("/auth/login") ||
+        originalRequest.url.includes("/auth/demo")
+      ) {
         return Promise.reject(error);
       }
 
       if (isRefreshing) {
-        // Queue requests while a refresh is already in progress
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         }).then((token) => {

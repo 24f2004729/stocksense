@@ -1,33 +1,27 @@
 // =============================================================================
 //  stocksense / frontend / src / pages / Dashboard.jsx
-//  ---------------------------------------------------------------------------
-//  Main dashboard — portfolio summary cards, charts, top performers.
+//  Main dashboard - portfolio summary cards, charts, top performers.
 // =============================================================================
 
 import { useState } from "react";
 import {
-  LineChart, Line, AreaChart, Area,
+  AreaChart, Area,
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
-  XAxis, YAxis, CartesianGrid, Legend
+  XAxis, YAxis, CartesianGrid
 } from "recharts";
 import { usePortfolio, useAnalytics } from "../hooks/usePortfolio";
-import { TrendingUp, TrendingDown, DollarSign, BarChart2, Award, AlertTriangle } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { TrendingUp, TrendingDown, DollarSign, BarChart2, Award, AlertTriangle, Info } from "lucide-react";
 
-// ---------------------------------------------------------------------------
-// Colour palette for pie chart sectors
-// ---------------------------------------------------------------------------
 const SECTOR_COLOURS = [
   "#3B82F6", "#8B5CF6", "#10B981", "#F59E0B",
   "#EF4444", "#06B6D4", "#F97316", "#84CC16", "#EC4899"
 ];
 
-// ---------------------------------------------------------------------------
-// Summary Card component
-// ---------------------------------------------------------------------------
 function SummaryCard({ title, value, sub, icon: Icon, positive }) {
   const colour = positive === null ? "text-blue-400"
-               : positive          ? "text-emerald-400"
-                                   : "text-red-400";
+               : positive ? "text-emerald-400"
+               : "text-red-400";
   return (
     <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
       <div className="flex items-center justify-between mb-3">
@@ -42,22 +36,20 @@ function SummaryCard({ title, value, sub, icon: Icon, positive }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Format helpers
-// ---------------------------------------------------------------------------
 const fmt = (n, decimals = 2) =>
-  n == null ? "—" : `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+  n == null ? "-" : `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
 
 const fmtPct = (n) =>
-  n == null ? "—" : `${n >= 0 ? "+" : ""}${Number(n).toFixed(2)}%`;
+  n == null ? "-" : `${n >= 0 ? "+" : ""}${Number(n).toFixed(2)}%`;
 
-// ---------------------------------------------------------------------------
-// Dashboard
-// ---------------------------------------------------------------------------
 export default function Dashboard() {
   const [period, setPeriod] = useState("1y");
+  const { user } = useAuth();
   const { data: portfolio, loading: portfolioLoading } = usePortfolio();
   const { sectorData, historyData, topPerformers, diversification, loading: analyticsLoading } = useAnalytics(period);
+
+  const isDemo = Boolean(user?.is_demo || user?.email === "demo@stocksense.example");
+  const isReferenceQuotes = portfolio?.price_source === "reference";
 
   if (portfolioLoading) {
     return (
@@ -71,13 +63,35 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Page title */}
-      <div>
-        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-        <p className="text-slate-400 text-sm mt-1">Portfolio overview and analytics</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+          <p className="text-slate-400 text-sm mt-1">Portfolio overview and analytics</p>
+        </div>
+        {portfolio?.holdings_count > 0 && (
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full border ${
+              isReferenceQuotes
+                ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isReferenceQuotes ? "bg-amber-400" : "bg-emerald-400"}`} />
+            {isReferenceQuotes ? "Reference snapshot (Yahoo rate-limited)" : "Live Yahoo Finance quotes"}
+          </span>
+        )}
       </div>
 
-      {/* Summary cards */}
+      {isDemo && (
+        <div className="flex items-center gap-2.5 bg-blue-500/10 border border-blue-500/25 rounded-xl px-4 py-2.5 text-xs text-blue-200">
+          <Info size={15} className="text-blue-400 shrink-0" />
+          <span>
+            Viewing the sandboxed <strong>demo_investor</strong> portfolio stored in Neon PostgreSQL.
+            Feel free to buy, sell, or edit the watchlist, then click <strong>Reset Demo Data</strong> in the sidebar anytime.
+          </span>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <SummaryCard
           title="Current Value"
@@ -109,10 +123,7 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* Portfolio history — area chart */}
         <div className="lg:col-span-2 bg-slate-800 rounded-xl p-5 border border-slate-700">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-white font-semibold">Portfolio Value</h2>
@@ -133,13 +144,13 @@ export default function Dashboard() {
             </div>
           </div>
           {analyticsLoading ? (
-            <div className="h-48 flex items-center justify-center text-slate-500">Loading…</div>
+            <div className="h-48 flex items-center justify-center text-slate-500">Loading...</div>
           ) : historyData.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={historyData}>
                 <defs>
                   <linearGradient id="portfolioGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor="#3B82F6" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
                     <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -164,7 +175,6 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Sector allocation — pie chart */}
         <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
           <h2 className="text-white font-semibold mb-4">Sector Allocation</h2>
           {sectorData.length > 0 ? (
@@ -201,10 +211,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Top performers + Diversification */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* Top performers */}
         <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
           <div className="flex items-center gap-2 mb-4">
             <Award size={18} className="text-yellow-400" />
@@ -217,7 +224,9 @@ export default function Dashboard() {
                   <span className="text-white font-medium text-sm">{h.symbol}</span>
                   <span className="text-slate-500 text-xs ml-2">{h.company_name}</span>
                 </div>
-                <span className="text-emerald-400 text-sm font-semibold">+{h.pnl_pct}%</span>
+                <span className={`text-sm font-semibold ${h.pnl_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  {h.pnl_pct >= 0 ? "+" : ""}{h.pnl_pct}%
+                </span>
               </div>
             ))}
             {(topPerformers.worst || []).map((h) => (
@@ -226,7 +235,9 @@ export default function Dashboard() {
                   <span className="text-white font-medium text-sm">{h.symbol}</span>
                   <span className="text-slate-500 text-xs ml-2">{h.company_name}</span>
                 </div>
-                <span className="text-red-400 text-sm font-semibold">{h.pnl_pct}%</span>
+                <span className={`text-sm font-semibold ${h.pnl_pct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  {h.pnl_pct >= 0 ? "+" : ""}{h.pnl_pct}%
+                </span>
               </div>
             ))}
             {!topPerformers.best?.length && !topPerformers.worst?.length && (
@@ -235,7 +246,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Diversification score */}
         <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle size={18} className="text-orange-400" />
@@ -246,8 +256,8 @@ export default function Dashboard() {
               <div className="flex items-center gap-4 mb-4">
                 <div className={`text-5xl font-black ${
                   diversification.grade === "A" ? "text-emerald-400" :
-                  diversification.grade === "B" ? "text-blue-400"    :
-                  diversification.grade === "C" ? "text-yellow-400"  : "text-red-400"
+                  diversification.grade === "B" ? "text-blue-400" :
+                  diversification.grade === "C" ? "text-yellow-400" : "text-red-400"
                 }`}>
                   {diversification.grade}
                 </div>

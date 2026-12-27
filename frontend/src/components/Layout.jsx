@@ -1,22 +1,40 @@
 // =============================================================================
 //  stocksense / frontend / src / components / Layout.jsx
-//  App shell — sidebar navigation + main content area.
+//  App shell - sidebar navigation + main content area.
 // =============================================================================
 
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { LayoutDashboard, Briefcase, Eye, TrendingUp, LogOut, User } from "lucide-react";
+import { LayoutDashboard, Briefcase, Eye, TrendingUp, LogOut, User, RotateCcw } from "lucide-react";
 
 const NAV_ITEMS = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/portfolio",  icon: Briefcase,       label: "Portfolio"  },
-  { to: "/watchlist",  icon: Eye,             label: "Watchlist"  },
+  { to: "/portfolio", icon: Briefcase, label: "Portfolio" },
+  { to: "/watchlist", icon: Eye, label: "Watchlist" },
 ];
 
 export default function Layout({ children }) {
-  const { user, logout } = useAuth();
-  const navigate         = useNavigate();
-  const handleLogout = () => { logout(); navigate("/login"); };
+  const { user, logout, resetDemo } = useAuth();
+  const navigate = useNavigate();
+  const [resetting, setResetting] = useState(false);
+
+  const isDemo = Boolean(user?.is_demo || user?.email === "demo@stocksense.example");
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  const handleResetDemo = async () => {
+    setResetting(true);
+    try {
+      await resetDemo();
+      window.location.reload();
+    } catch {
+      setResetting(false);
+    }
+  };
 
   return (
     <div className="flex h-screen bg-slate-900 overflow-hidden">
@@ -37,6 +55,21 @@ export default function Layout({ children }) {
           ))}
         </nav>
         <div className="p-3 border-t border-slate-700">
+          {isDemo && (
+            <div className="mb-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2.5">
+              <div className="text-[11px] font-semibold text-emerald-300 uppercase tracking-wide mb-1">
+                Demo Sandbox
+              </div>
+              <button
+                onClick={handleResetDemo}
+                disabled={resetting}
+                className="w-full flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-md bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-200 text-xs font-medium transition-colors disabled:opacity-50"
+              >
+                <RotateCcw size={13} className={resetting ? "animate-spin" : ""} />
+                {resetting ? "Resetting..." : "Reset Demo Data"}
+              </button>
+            </div>
+          )}
           <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-700/50 mb-2">
             <div className="bg-blue-600 rounded-full p-1.5"><User size={14} className="text-white" /></div>
             <div className="flex-1 min-w-0">
